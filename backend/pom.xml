@@ -39,7 +39,7 @@
 		<url>https://github.com/FL4V10ARC/Eduplan-ai</url>
 	</scm>
 	<properties>
-		<java.version>21</java.version>
+		<java.version>24</java.version>
 	</properties>
 	<dependencies>
 		<dependency>

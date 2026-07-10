@@ -28,7 +28,7 @@ Era necessário escolher uma stack backend que equilibrasse:
 
 Foi adotada a seguinte stack backend inicial:
 
-- Java 21
+- Java 24
 - Spring Boot 3.5.16
 - Maven
 - Spring Web
@@ -47,9 +47,9 @@ Foi adotada a seguinte stack backend inicial:
 
 ## Motivos
 
-### Java 21
+### Java 24
 
-Java 21 foi escolhido por ser uma versão moderna, madura e amplamente utilizada no ecossistema corporativo.
+Java 24 foi escolhido por ser uma versão moderna, madura e amplamente utilizada no ecossistema corporativo.
 
 Permite utilizar recursos atuais da linguagem mantendo compatibilidade com o mercado Java enterprise.
 
@@ -191,7 +191,7 @@ Esta decisão deverá ser reavaliada caso ocorra uma ou mais das situações aba
 - O projeto evolua para arquitetura distribuída com requisitos específicos de performance.
 - A linha Spring Boot 4.x se torne amplamente consolidada no mercado e traga benefícios relevantes para o projeto.
 
-Até que esses critérios sejam atingidos, Java 21 com Spring Boot 3.5.x continuará sendo considerado adequado para o backend do EduPlan AI.
+Até que esses critérios sejam atingidos, Java 24 com Spring Boot 3.5.x continuará sendo considerado adequado para o backend do EduPlan AI.
 
 ---
 

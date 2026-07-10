@@ -1,340 +1,226 @@
-# Arquitetura — EduPlan AI
+# Roadmap — EduPlan AI
 
-## Objetivo
+Este documento descreve a evolução planejada do EduPlan AI, organizando o desenvolvimento em fases incrementais.
 
-Este documento descreve a arquitetura de alto nível do EduPlan AI.
+A estratégia do projeto segue o princípio:
 
-O objetivo é fornecer uma visão clara da organização da aplicação, das responsabilidades de cada camada e da interação entre os principais módulos do sistema.
-
-A arquitetura foi projetada para priorizar simplicidade, baixo acoplamento, alta coesão, testabilidade e facilidade de evolução.
+> **Pequeno → útil → validado → escalável.**
 
 ---
 
-# Visão Geral
+# Fase 0 — Fundação do Projeto
 
-O EduPlan AI será desenvolvido como um **Monólito Modular**, organizado por domínio de negócio (_Feature-Based Architecture_), utilizando princípios da **Arquitetura Hexagonal (Ports & Adapters)**.
+**Objetivo:** definir a base conceitual, arquitetural e documental do projeto antes do início da implementação.
 
-Essa abordagem permite:
+## Entregas
 
-- evolução incremental;
-- isolamento das regras de negócio;
-- facilidade para testes;
-- baixo acoplamento;
-- substituição de tecnologias externas sem impacto no domínio.
+- README inicial do projeto.
+- Índice de decisões arquiteturais (`DECISIONS.md`).
+- Estrutura de ADRs em `docs/adr/`.
+- ADR-001 — Arquitetura Monólito Modular.
+- ADR-002 — Stack Tecnológica do Backend.
+- Documento de arquitetura inicial.
+- Documento de modelagem de domínio inicial.
+- Estrutura base do repositório.
 
----
+## Status
 
-# Visão da Arquitetura
-
-```text
-                    React + TypeScript
-                           │
-                           ▼
-────────────────────────────────────────────
-             Spring Boot REST API
-────────────────────────────────────────────
-                           │
-        ┌──────────────────┼──────────────────┐
-        ▼                  ▼                  ▼
-
-   Auth Module       Lesson Module       AI Module
-
-        │                  │                  │
-        ▼                  ▼                  ▼
-
-     Domain             Domain             Domain
-
-        │                  │                  │
-        ▼                  ▼                  ▼
-
-  Repositories      Repositories      AiGenerationRepository
-                                           │
-                                           ▼
-                                      AiProvider
-                                           │
-                    ┌──────────────────────┼──────────────────────┐
-                    ▼                      ▼                      ▼
-             DeepSeekProvider       GeminiProvider          OpenAIProvider
-
-                           │
-                           ▼
-                      PostgreSQL
-```
-
-> O diagrama acima representa uma visão simplificada. Todos os módulos que persistem dados podem possuir seus próprios repositories e entidades. O módulo de IA, além de se comunicar com provedores externos, também persiste o histórico das gerações por meio da entidade `AiGeneration`.
+✅ Concluída 08/07/2026
 
 ---
 
-# Organização dos Módulos
+# Fase 1 — Fundação Técnica do Backend
 
-A aplicação será organizada por domínio.
+**Objetivo:** criar a base técnica do backend utilizando Spring Boot e estabelecer a estrutura modular da aplicação.
 
-Cada módulo possuirá sua própria estrutura interna.
+## Entregas
 
-Exemplo:
+- Projeto Spring Boot configurado.
+- Java 21.
+- Maven Wrapper.
+- Estrutura modular inicial.
+- PostgreSQL via Docker Compose.
+- Spring Data JPA configurado.
+- Flyway configurado.
+- Primeira migration aplicada via Flyway.
+- Integração validada entre Spring Boot e PostgreSQL.
+- Spring Boot Actuator configurado.
+- Health Check validado (`/actuator/health`).
+- Swagger / OpenAPI configurado.
+- Ambiente local totalmente funcional.
+- Primeiro commit técnico funcional.
 
-```text
-auth/
-teacher-profile/
-lesson-plan/
-subject/
-class-group/
-ai/
-export/
-```
+## Status
 
-Cada módulo poderá conter:
+✅ Concluída 09/07/2026
 
-- controller
-- application
-- domain
-- infrastructure
-- dto
-- mapper
-- exception
-- validator
-
-As camadas **API**, **Application**, **Domain** e **Infrastructure** descritas abaixo existem **dentro de cada módulo**, e não como pastas globais únicas da aplicação.
-
-Isso significa que a arquitetura será vertical por domínio, aplicando separação de responsabilidades dentro de cada módulo.
+> Infraestrutura validada localmente utilizando Docker, PostgreSQL, Flyway, Hibernate, Actuator e Swagger.
 
 ---
 
-# Camadas da Aplicação
+# Fase 2 — Módulo de Identidade (Identity)
 
-## API
+**Objetivo:** implementar o módulo responsável pela identidade e autenticação da plataforma.
 
-Responsável pela comunicação HTTP.
+## Entregas
 
-Contém:
+- Cadastro de usuários.
+- Login com e-mail e senha.
+- Criptografia de senha utilizando BCrypt.
+- Autenticação baseada em JWT.
+- Controle inicial de Roles.
+- Entidade `School` (tenant padrão).
+- Entidade `User`.
+- Entidade `TeacherProfile`.
+- Inclusão do campo `tenant_id` como chave estrangeira nas entidades principais.
+- Estrutura preparada para evolução futura para multi-tenant.
+- Migrations utilizando Flyway.
+- Testes unitários e de integração do fluxo de autenticação.
 
-- Controllers
-- DTOs de entrada e saída
-- Validação de dados recebidos
-- Conversão entre Request/Response
+## Status
 
-Essa camada não deve conter regra de negócio.
-
----
-
-## Application
-
-Responsável pelos casos de uso da aplicação.
-
-Coordena o fluxo entre API, domínio e infraestrutura.
-
-Exemplos:
-
-- cadastrar usuário;
-- gerar plano de aula;
-- exportar documento;
-- consultar histórico de gerações.
+⏳ Não iniciado
 
 ---
 
-## Domain
+# Fase 3 — Domínio Pedagógico Inicial
 
-Contém as regras de negócio e os conceitos centrais do sistema.
+**Objetivo:** implementar as funcionalidades centrais para organização pedagógica.
 
-É a camada mais importante da aplicação.
+## Entregas
 
-Não deve depender diretamente de:
+- Cadastro de Turmas (`ClassGroup`).
+- Cadastro de Disciplinas (`Subject`).
+- Criação manual de Planos de Aula (`LessonPlan`).
+- Relacionamento entre professor, turma, disciplina e plano de aula.
+- Listagem e busca de planos.
+- Testes do domínio pedagógico.
 
-- Spring;
-- banco de dados;
-- provedores de IA;
-- frameworks externos;
-- SDKs de terceiros.
+## Status
 
-No módulo de IA, por exemplo, regras relacionadas à validação, normalização ou interpretação de uma geração não devem depender diretamente de classes específicas de provedores como DeepSeek, Gemini ou OpenAI.
-
-O domínio deve conhecer apenas contratos internos definidos pela aplicação.
-
----
-
-## Infrastructure
-
-Implementa integrações externas e detalhes técnicos.
-
-Exemplos:
-
-- persistência com PostgreSQL;
-- repositories JPA;
-- integração com DeepSeek;
-- integração com Gemini;
-- integração com OpenAI;
-- exportação DOCX;
-- serviços de e-mail futuros;
-- armazenamento de arquivos futuro.
+⏳ Não iniciado
 
 ---
 
-# Persistência
+# Fase 4 — Integração Inicial com Inteligência Artificial
 
-Banco principal:
+**Objetivo:** integrar o primeiro provedor de IA utilizando uma arquitetura desacoplada.
 
-```text
-PostgreSQL
-```
+## Entregas
 
-Versionamento de banco:
+- Interface `AiProvider`.
+- Primeiro provedor de IA (DeepSeek ou Mock Provider).
+- Geração assíncrona baseada em Jobs persistidos.
+- Executor dedicado para processamento das gerações de IA.
+- Polling para consulta do status da geração.
+- Prompt estruturado para geração de planos de aula.
+- Parser defensivo para respostas do LLM.
+- Registro da entidade `AiGeneration`.
+- Histórico de gerações.
+- Recuperação de Jobs interrompidos após reinicialização da aplicação.
+- Feedback simples do usuário sobre a qualidade das gerações.
 
-```text
-Flyway
-```
+## Status
 
-ORM:
-
-```text
-Spring Data JPA + Hibernate
-```
-
-As entidades principais utilizarão `UUID` como identificador.
-
-As migrations serão versionadas e nunca devem ser alteradas após aplicadas em um ambiente compartilhado.
+⏳ Não iniciado
 
 ---
 
-# Multi-Tenant
+# Fase 5 — Exportação de Documentos
 
-O modelo de dados nascerá preparado para múltiplos tenants.
+**Objetivo:** permitir que o professor exporte os planos de aula em formato editável.
 
-Durante o MVP existirá apenas um tenant padrão.
+## Entregas
 
-A partir da Fase 2, as entidades principais deverão conter `tenant_id` como chave estrangeira para a entidade `School`, mesmo que inicialmente exista apenas uma escola/tenant padrão criada via migration.
+- Exportação em DOCX.
+- Template inicial de Plano de Aula.
+- Geração do documento a partir do conteúdo estruturado.
+- Download do documento pelo usuário.
 
-Estratégia inicial:
+## Status
 
-```text
-School padrão
-        │
-        ▼
-tenant_id nas entidades principais
-```
-
-Esse modelo permite evoluir futuramente para múltiplas escolas sem remodelar todo o banco de dados.
-
-No MVP, o isolamento completo entre tenants ainda não será implementado. O sistema funcionará com um único tenant padrão, mas o modelo já estará preparado para evolução.
+⏳ Não iniciado
 
 ---
 
-# Inteligência Artificial
+# Fase 6 — Frontend Web Responsivo
 
-A IA será abstraída através da interface:
+**Objetivo:** construir a primeira interface funcional da plataforma.
 
-```text
-AiProvider
-```
+## Entregas
 
-Implementações previstas:
+- Projeto React com TypeScript.
+- Tailwind CSS.
+- Layout inicial.
+- Tela de Login.
+- Tela de Cadastro.
+- Dashboard inicial.
+- Formulário de geração de Plano de Aula.
+- Visualização do Plano gerado.
+- Download do DOCX.
 
-- DeepSeekProvider;
-- GeminiProvider;
-- OpenAIProvider.
+## Status
 
-O domínio nunca conhecerá diretamente qual provedor está sendo utilizado.
-
-A troca de provedor deverá ocorrer por configuração ou estratégia da camada de aplicação/infraestrutura, sem impacto nas regras de negócio.
-
----
-
-# Processamento Assíncrono
-
-A geração de conteúdo por IA será executada de forma assíncrona.
-
-Estratégia inicial:
-
-- job persistido em banco;
-- status da geração controlado pela entidade `AiGeneration`;
-- executor dedicado para processamento das chamadas de IA;
-- polling para consulta de status;
-- recuperação de jobs órfãos após reinicialização da aplicação.
-
-Status previstos para uma geração:
-
-```text
-PENDING
-PROCESSING
-SUCCESS
-FAILED
-```
-
-Caso a aplicação seja reiniciada enquanto existirem jobs em `PROCESSING`, esses registros deverão ser avaliados na inicialização e marcados como `FAILED` ou reenfileirados conforme a estratégia definida na implementação.
-
-Estratégias futuras:
-
-- Kafka;
-- RabbitMQ;
-- Server-Sent Events;
-- WebSockets.
+⏳ Não iniciado
 
 ---
 
-# Tratamento de Erros
+# Fase 7 — Validação com Usuários Reais
 
-A aplicação utilizará um mecanismo centralizado para tratamento de erros HTTP.
+**Objetivo:** validar o produto antes da expansão de funcionalidades.
 
-A estratégia inicial será utilizar um `GlobalExceptionHandler` com `@ControllerAdvice`, responsável por traduzir exceções da aplicação e do domínio em respostas HTTP padronizadas.
+## Entregas
 
-Exemplos:
+- Deploy inicial.
+- Testes com um grupo piloto de professores.
+- Coleta de feedback.
+- Refinamento dos prompts baseado em feedback real.
+- Ajustes na experiência de uso.
+- Identificação das funcionalidades de maior valor para o usuário.
 
-- erro de validação → `400 Bad Request`;
-- recurso não encontrado → `404 Not Found`;
-- acesso não autorizado → `401 Unauthorized`;
-- acesso proibido → `403 Forbidden`;
-- conflito de regra de negócio → `409 Conflict`;
-- erro interno inesperado → `500 Internal Server Error`.
+## Status
 
-Cada módulo poderá possuir exceções específicas, mas a conversão final para resposta HTTP deverá ser centralizada para manter consistência na API.
-
----
-
-# Segurança
-
-A segurança inicial será baseada em:
-
-- Spring Security;
-- autenticação JWT;
-- criptografia de senha com BCrypt;
-- controle básico de roles;
-- proteção de endpoints;
-- validação de propriedade dos recursos acessados pelo usuário.
-
-Tokens, senhas, chaves de API e dados sensíveis não devem ser registrados em logs.
+⏳ Não iniciado
 
 ---
 
-# Observabilidade
+# Fora do Escopo do MVP
 
-A observabilidade será introduzida de forma incremental.
+As funcionalidades abaixo **não fazem parte do MVP** e somente serão avaliadas após a validação do produto.
 
-Na fundação técnica, serão considerados:
-
-- Spring Boot Actuator;
-- logs estruturados;
-- rastreamento básico de erros;
-- métricas técnicas essenciais.
-
-Em fases futuras, poderão ser avaliados:
-
-- Prometheus;
-- Grafana;
-- Sentry;
-- tracing distribuído.
+- Aplicativo Mobile Nativo.
+- Pagamentos e Assinaturas.
+- Multi-Tenant completo para escolas.
+- Integração com Google Classroom.
+- Marketplace de Planos de Aula.
+- Dashboard avançado de Analytics.
+- Kafka ou Mensageria Distribuída _(poderá ser incorporado futuramente caso o volume de processamento ou integração entre módulos justifique processamento assíncrono distribuído)._
+- RAG (Retrieval-Augmented Generation).
+- Fine-tuning de modelos.
+- Sistema escolar completo (ERP/Moodle).
+- WebSockets ou Server-Sent Events (SSE).
+- Sistema avançado de notificações.
 
 ---
 
-# Princípios Arquiteturais
+# Diretriz Principal
 
-Durante todo o projeto serão seguidos os seguintes princípios:
+O foco inicial do EduPlan AI é entregar uma funcionalidade realmente útil:
 
-- simplicidade antes de complexidade;
-- baixo acoplamento;
-- alta coesão;
-- arquitetura evolutiva;
-- código orientado ao domínio;
-- testabilidade;
-- documentação contínua;
-- evitar dependência de fornecedores;
-- implementar apenas o necessário para o MVP;
-- evoluir a arquitetura apenas quando houver necessidade comprovada.
+> **Permitir que professores brasileiros gerem, editem e exportem planos de aula estruturados com apoio de Inteligência Artificial.**
+
+O projeto deve evitar crescimento desnecessário antes da validação com usuários reais.
+
+---
+
+# Princípios do Desenvolvimento
+
+Durante todo o desenvolvimento do EduPlan AI serão seguidos os seguintes princípios:
+
+- Implementar apenas o necessário para validar o produto.
+- Priorizar simplicidade antes de escalabilidade.
+- Registrar decisões arquiteturais por meio de ADRs.
+- Evitar sobre-engenharia.
+- A documentação acompanha a evolução do código.
+- Código de produção sempre acompanhado por testes.
+- Evoluir a arquitetura apenas quando houver necessidade comprovada.
