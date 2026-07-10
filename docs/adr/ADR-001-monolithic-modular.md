@@ -127,6 +127,16 @@ Até que um desses critérios seja atendido, a arquitetura de **Monólito Modula
 
 ---
 
+## Referências
+
+- README.md
+- Architecture.md
+- Roadmap.md
+- Domain-Model.md
+- DECISIONS.md
+
+---
+
 ## Data
 
 **Julho de 2026**
