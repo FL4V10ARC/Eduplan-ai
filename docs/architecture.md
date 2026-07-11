@@ -30,38 +30,38 @@ Essa abordagem permite:
                     React + TypeScript
                            │
                            ▼
-────────────────────────────────────────────
-             Spring Boot REST API
-────────────────────────────────────────────
+────────────────────────────────────────────────────
+                Spring Boot REST API
+────────────────────────────────────────────────────
                            │
-        ┌──────────────────┼──────────────────┐
-        ▼                  ▼                  ▼
+      ┌──────────┬──────────┬──────────┬──────────┬──────────┐
+      ▼          ▼          ▼          ▼          ▼
 
-   Auth Module       Lesson Module       AI Module
+   Identity   LessonPlan   Subject   ClassGroup      AI
 
-        │                  │                  │
-        ▼                  ▼                  ▼
+      │          │            │           │           │
+      ▼          ▼            ▼           ▼           ▼
 
-     Domain             Domain             Domain
+    Domain     Domain       Domain      Domain      Domain
 
-        │                  │                  │
-        ▼                  ▼                  ▼
+      │          │            │           │           │
+      ▼          ▼            ▼           ▼           ▼
 
-  Repositories      Repositories      AiGenerationRepository
-                                           │
-                                           ▼
-                                      AiProvider
-                                           │
-                    ┌──────────────────────┼──────────────────────┐
-                    ▼                      ▼                      ▼
-             DeepSeekProvider       GeminiProvider          OpenAIProvider
+ Repository  Repository   Repository  Repository  AiGenerationRepository
+                                                        │
+                                                        ▼
+                                                   AiProvider
+                                                        │
+                  ┌───────────────────────┼────────────────────────┐
+                  ▼                       ▼                        ▼
+           DeepSeekProvider       GeminiProvider          OpenAIProvider
 
                            │
                            ▼
                       PostgreSQL
 ```
 
-> O diagrama acima representa uma visão simplificada. Todos os módulos que persistem dados podem possuir seus próprios repositories e entidades. O módulo de IA, além de se comunicar com provedores externos, também persiste o histórico das gerações por meio da entidade `AiGeneration`.
+> O diagrama acima representa uma visão simplificada. Todos os módulos que persistem dados possuem seus próprios repositories e entidades. O módulo de IA, além de integrar provedores externos, também persiste o histórico das gerações por meio da entidade `AiGeneration`.
 
 ---
 
@@ -74,14 +74,18 @@ Cada módulo possuirá sua própria estrutura interna.
 Exemplo:
 
 ```text
-auth/
-teacher-profile/
+identity/
 lesson-plan/
 subject/
 class-group/
 ai/
 export/
+shared/
 ```
+
+O módulo **Identity** concentrará toda a lógica relacionada à identidade da plataforma, incluindo autenticação, autorização, usuários, perfis de professores e escolas.
+
+O módulo **Shared** conterá componentes reutilizáveis entre os demais módulos, como configurações, exceções compartilhadas, utilitários e componentes comuns de infraestrutura.
 
 Cada módulo poderá conter:
 
@@ -94,9 +98,9 @@ Cada módulo poderá conter:
 - exception
 - validator
 
-As camadas **API**, **Application**, **Domain** e **Infrastructure** descritas abaixo existem **dentro de cada módulo**, e não como pastas globais únicas da aplicação.
+As camadas **API**, **Application**, **Domain** e **Infrastructure** descritas abaixo existem **dentro de cada módulo**, e não como pastas globais da aplicação.
 
-Isso significa que a arquitetura será vertical por domínio, aplicando separação de responsabilidades dentro de cada módulo.
+Essa organização segue uma arquitetura vertical por domínio (Feature-Based Architecture), mantendo alta coesão e baixo acoplamento entre funcionalidades.
 
 ---
 
@@ -189,6 +193,12 @@ ORM:
 Spring Data JPA + Hibernate
 ```
 
+O Hibernate será utilizado exclusivamente como implementação da especificação JPA.
+
+A evolução do schema do banco será responsabilidade exclusiva do Flyway.
+
+O projeto não utilizará estratégias automáticas de criação ou atualização do banco (`ddl-auto=create` ou `ddl-auto=update`) em ambientes compartilhados.
+
 As entidades principais utilizarão `UUID` como identificador.
 
 As migrations serão versionadas e nunca devem ser alteradas após aplicadas em um ambiente compartilhado.
@@ -201,7 +211,7 @@ O modelo de dados nascerá preparado para múltiplos tenants.
 
 Durante o MVP existirá apenas um tenant padrão.
 
-A partir da Fase 2, as entidades principais deverão conter `tenant_id` como chave estrangeira para a entidade `School`, mesmo que inicialmente exista apenas uma escola/tenant padrão criada via migration.
+Durante a implementação do módulo **Identity** (Fase 2), as entidades principais passarão a conter `tenant_id` como chave estrangeira para a entidade `School`, mesmo existindo inicialmente apenas uma escola padrão criada por migration.
 
 Estratégia inicial:
 
@@ -289,38 +299,73 @@ Cada módulo poderá possuir exceções específicas, mas a conversão final par
 
 ---
 
-# Segurança
+## Segurança
 
 A segurança inicial será baseada em:
 
 - Spring Security;
 - autenticação JWT;
+- Stateless Authentication;
 - criptografia de senha com BCrypt;
-- controle básico de roles;
+- controle básico de Roles;
 - proteção de endpoints;
 - validação de propriedade dos recursos acessados pelo usuário.
 
-Tokens, senhas, chaves de API e dados sensíveis não devem ser registrados em logs.
+Tokens, senhas, chaves de API e demais dados sensíveis não devem ser registrados em logs.
 
 ---
 
 # Observabilidade
 
-A observabilidade será introduzida de forma incremental.
-
-Na fundação técnica, serão considerados:
+Na fundação técnica já foram implementados:
 
 - Spring Boot Actuator;
-- logs estruturados;
-- rastreamento básico de erros;
-- métricas técnicas essenciais.
+- Health Check;
+- logs básicos da aplicação;
+- métricas técnicas iniciais.
 
-Em fases futuras, poderão ser avaliados:
+Em fases futuras poderão ser incorporados:
 
 - Prometheus;
 - Grafana;
 - Sentry;
 - tracing distribuído.
+
+---
+
+# Stack Tecnológica
+
+## Backend
+
+- Java 24
+- Spring Boot
+- Spring Security
+- Spring Data JPA
+- Hibernate
+- Flyway
+
+## Banco de Dados
+
+- PostgreSQL
+
+## Documentação
+
+- OpenAPI
+- Swagger UI
+
+## Build
+
+- Maven Wrapper
+
+## Containerização
+
+- Docker
+- Docker Compose
+
+## Testes
+
+- JUnit 5
+- Spring Boot Test
 
 ---
 
@@ -338,3 +383,23 @@ Durante todo o projeto serão seguidos os seguintes princípios:
 - evitar dependência de fornecedores;
 - implementar apenas o necessário para o MVP;
 - evoluir a arquitetura apenas quando houver necessidade comprovada.
+
+---
+
+# Estado Atual da Arquitetura
+
+A fundação técnica da aplicação encontra-se concluída.
+
+Infraestrutura validada:
+
+- ✅ Spring Boot configurado;
+- ✅ PostgreSQL executando em Docker;
+- ✅ Flyway operacional;
+- ✅ Hibernate validando o schema;
+- ✅ Spring Boot Actuator;
+- ✅ Swagger/OpenAPI;
+- ✅ Arquitetura Monólito Modular documentada.
+
+## Próxima etapa
+
+➡️ Implementação do módulo **Identity**, responsável pela autenticação, autorização e gerenciamento de usuários da plataforma.

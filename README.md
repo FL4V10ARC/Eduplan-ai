@@ -62,7 +62,7 @@ O modelo de dados já nasce **multi-tenant-ready**, utilizando estratégia _row-
 
 ### Backend
 
-- Java 21
+- Java 24
 - Spring Boot 3
 - Spring Security + JWT
 - Spring Data JPA
